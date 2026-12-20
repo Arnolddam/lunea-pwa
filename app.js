@@ -1,4 +1,3 @@
-const appleGPS=window.webkit?.messageHandlers?.luneaLocation
 'use strict'
 const $=id=>document.getElementById(id),native=window.Lunea
 const cities=[['Paris',48.8566,2.3522],['Lyon',45.76,4.84],['Marseille',43.3,5.37],['Lille',50.63,3.06],['Bordeaux',44.84,-.58],['Brest',48.39,-4.49],['Bruxelles',50.85,4.35],['Montréal',45.5,-73.57],['Saint-Denis (974)',-20.88,55.45]]
@@ -23,7 +22,7 @@ function signal(state,message){
 function idle(){
  clearTimeout(gpsTimer)
  if(observation)return signal('ok',observation)
- if(!native&&!appleGPS&&!navigator.geolocation)return signal('error','Localisation indisponible')
+ if(!native&&!navigator.geolocation)return signal('error','Localisation indisponible')
  signal('idle',place+(defaultPlace?' · Lieu par défaut':' · Lieu choisi'))
 }
 const names=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant']
@@ -42,6 +41,13 @@ document.querySelector('nav').innerHTML=['M19 15A9 9 0 0 1 9 3A9 9 0 1 0 19 15Z'
 const tabs=[...document.querySelectorAll('nav button')]
 tabs.forEach((b,i)=>b.onclick=()=>show(pages[i]))
 let defaultPlace=true
+function displayLocation(){
+ $('place').textContent='⌖ '+place+' ▾'
+ $('place').setAttribute('aria-label',place+' · Choisir le lieu par GPS ou manuellement')
+ $('place').title=place+' · Choisir un lieu'
+ $('locationName').textContent=observation?(place==='Ma position'?'Commune non déterminée':place+' · Commune estimée'):''
+ $('locationName').hidden=!observation
+}
 function show(id){
  resetPreview()
  if(page==='compass'&&id!==page){stopRadar();stop()}
@@ -51,9 +57,8 @@ function show(id){
  for(let x of [...pages,'location'])$(x).hidden=x!==id
  tabs.forEach((b,i)=>b.className=pages[i]===id?'on':'')
  if(live){date=new Date();selected=dateKey(+date)}
- $('place').textContent='⌖ '+place+' ▾'
+ displayLocation()
  $('homeGps').hidden=id!=='day'&&id!=='month'
- $('place').setAttribute('aria-label',place+' · Choisir le lieu par GPS ou manuellement')
  if(search&&id!=='day'&&id!=='month')endGps()
  if(id==='location'&&gpsState!=='busy')$('status').textContent=$('signal').textContent
  $('zone').textContent=lat.toFixed(3)+'° / '+lon.toFixed(3)+'° · '+zone+' · Estimations'
@@ -62,7 +67,7 @@ function show(id){
  if(id==='compass')point()
  if(id==='info')$('cycle').innerHTML=names.map((n,i)=>'<div>'+disc(i*45,42,'g'+i)+n+'</div>').join('')
  if(id==='location'){
-  $('tz').value=zone;$('lat').value=lat;$('lon').value=lon;$('city').value=cities.findIndex(x=>x[0]===place)
+  $('tz').value=zone;$('lat').value=lat;$('lon').value=lon;$('city').value=observation?-1:cities.findIndex(x=>x[0]===place)
  }
  scrollTo(0,0)
 }
@@ -127,7 +132,6 @@ function endGps(note=''){
  search=null
  clearTimeout(gpsTimer);clearTimeout(firstTimer)
  if(watch!=null)navigator.geolocation.clearWatch(watch)
- if(appleGPS)appleGPS.postMessage({action:'stop',id})
  if(native)native.stopGps?.(id)
  if(best&&note)signal('ok',observation+' · '+note)
  else idle()
@@ -154,9 +158,12 @@ function fix(id,a,b,accuracy,source='Navigateur',code=2,satellite=false){
  search.best={metres,gps}
  const precision=metres===Infinity?'Précision inconnue':'± '+Math.max(1,Math.ceil(metres)).toLocaleString('fr-FR')+' m'
  const reading=source+' · '+precision
- if(!best)located(a,b,'Ma position',reading)
+ let label='Ma position'
+ try{label=communeAt(a,b,metres)||label}catch{/* Les coordonnées restent utilisables sans la base. */}
+ if(!best)located(a,b,label,reading)
  else{
-  lat=a;lon=b;observation=reading+' · '+clock(Date.now())
+  lat=a;lon=b;place=label;observation=reading+' · '+clock(Date.now())
+  displayLocation()
   rebuildEvents()
   $('zone').textContent=lat.toFixed(3)+'° / '+lon.toFixed(3)+'° · '+zone+' · Estimations'
   if(page==='day'){
@@ -199,8 +206,7 @@ $('homeGps').onclick=$('gps').onclick=()=>{
  signal('busy','Recherche du signal…')
  gpsTimer=setTimeout(()=>fix(id,null,null,null,null,3),90000)
  try{
-  if(appleGPS)appleGPS.postMessage({action:'start',id})
-  else if(native)native.gps(id)
+  if(native)native.gps(id)
   else watchWeb(search)
  }catch{fix(id)}
 }
@@ -256,8 +262,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 setInterval(()=>{if(page==='compass')point();if(live&&page==='day'&&$('explore').hidden){date=new Date();day()}},10000)
 
 const standaloneApple=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches
-$('how').textContent=appleGPS?'Lunéa · Application Apple. Photos et calculs embarqués.':standaloneApple?'Lunéa est ouverte depuis l’écran d’accueil.':'Dans Safari, touchez Partager, puis Sur l’écran d’accueil. Activez « Ouvrir comme app web » si proposé, puis touchez Ajouter.'
-if(!appleGPS && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+$('how').textContent=window.luneaPreview?'Aperçu autonome hors ligne.':standaloneApple?'Lunéa est ouverte depuis l’écran d’accueil.':'Dans Safari, touchez Partager, puis Sur l’écran d’accueil. Activez « Ouvrir comme app web » si proposé, puis touchez Ajouter.'
+if(!window.luneaPreview && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').catch(()=>{$('how').textContent+=' · Hors ligne indisponible. Rechargez avec une connexion.'})
 }
 initScenery()

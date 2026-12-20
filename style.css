@@ -457,4 +457,6 @@ html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
  #day:not([hidden])~footer{padding-top:4px}
 }
 
+#place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#locationName{font-weight:600;color:#ffcf91;overflow-wrap:anywhere}#location details a{color:#ffcf91}
+
 html{-webkit-text-size-adjust:100%} input,select{font-size:max(16px,1em)} button,input,select,summary{touch-action:manipulation} nav button{min-height:44px}
