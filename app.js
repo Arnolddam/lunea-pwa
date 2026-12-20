@@ -79,6 +79,18 @@ $('monthOptions').onclick=openExplorer
 $('returnLune').onclick=calendarToLune
 $('viewCalendarDate').onclick=calendarToLune
 $('openMonth').onclick=()=>openCalendar(false)
+$('calendarHome').onclick=()=>openCalendar(false)
+$('exploreAbout').onclick=()=>{
+ const info=name=>document.querySelector(`meta[name="lunea-${name}"]`)?.content||'Indisponible'
+ $('aboutVersion').textContent=info('version')
+ $('aboutRevision').textContent=info(native?'android-revision':'revision')
+ $('aboutDate').textContent=info('version-date')
+ $('aboutNote').textContent=window.luneaPreview?'Aperçu de la version prévue. Informations disponibles hors connexion.':'Informations du paquet actuellement chargé, disponibles hors connexion.'
+ closeExplorer()
+ $('aboutLunea').showModal()
+}
+$('closeAbout').onclick=()=>$('aboutLunea').close()
+$('aboutLunea').addEventListener('close',()=>{openExplorer();$('exploreAbout').focus()})
 $('morePhases').onclick=()=>{
  const expanded=$('morePhases').getAttribute('aria-expanded')!=='true'
  $('morePhases').setAttribute('aria-expanded',String(expanded))

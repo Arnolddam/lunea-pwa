@@ -608,4 +608,24 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,san
 }
 #explorer #explorePhases{border-left:3px solid #ffcf91}
 
+/* L23 — accès direct au calendrier et informations de version. */
+#day .dayActions{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;margin:4px 0 7px}
+#day .dayActions #find{margin:0;min-height:44px;padding:8px 5px}
+#calendarHome{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:7px 4px;font-size:14px;font-weight:650;color:var(--gold);background:#292743;border:1px solid #ffcf9166;border-radius:16px}
+#calendarHome svg{flex:none}
+#exploreAbout{width:100%;margin-top:8px;min-height:44px;text-align:left;color:var(--gold);background:#2c2947;padding:8px 14px}
+#aboutLunea{width:min(90vw,410px);max-height:calc(100dvh - 40px);padding:20px;border:1px solid #51466f;border-radius:24px;color:#fff4ec;background:#1b1b37;text-align:left;overflow:auto}
+#aboutLunea::backdrop{background:#07091ac9}
+#aboutLunea h2{margin:0 0 15px;font:600 23px Georgia,serif;text-align:center}
+#aboutLunea dl{margin:0}
+#aboutLunea dl div{padding:9px 0;border-bottom:1px solid #ffffff20}
+#aboutLunea dt{color:var(--sub);font-size:13px}
+#aboutLunea dd{margin:4px 0 0;font-size:17px;font-weight:650;overflow-wrap:anywhere}
+#aboutLunea p{margin:10px 0;font-size:13px}
+#closeAbout{width:100%;min-height:44px;color:var(--gold);background:#302940}
+@media (max-width:350px){#calendarHome{font-size:13px}#calendarHome svg{width:16px;height:16px}}
+#exploreAbout{color:#fff3ec}
+#month.vn:not(.zodiac) #grid button>svg{right:3px;bottom:3px;width:13px}
+@media (min-width:561px) and (orientation:portrait){#month.vn:not(.zodiac) #grid button>svg{width:15px}}
+
 html{-webkit-text-size-adjust:100%} input,select{font-size:max(16px,1em)} button,input,select,summary{touch-action:manipulation} nav button{min-height:44px}
