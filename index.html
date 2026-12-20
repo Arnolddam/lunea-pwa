@@ -1,0 +1,89 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111436"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"><title>Lunéa</title><link rel="apple-touch-icon" href="i192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lunéa"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="i192.png"><link rel="stylesheet" href="style.css">
+<header><strong>✦ Lunéa</strong>
+<button id="homeGps" aria-label="GPS · Me localiser" aria-describedby="signal">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.7" fill="currentColor"/><path d="M12 0v5m0 14v5M0 12h5m14 0h5"/></svg>GPS</button>
+<button id="place" title="Choisir un lieu manuellement"></button></header>
+<main>
+<section id="day">
+<div id="gpsLine"><span id="signal" role="status"></span><button hidden id="choose">Choisir un lieu</button></div>
+<div class="scenePane"><div class="land" id="land"><div id="stars"></div><div id="view"></div><div id="visibility"></div><div id="orb" aria-label="Photographie représentative de la phase" role="img"></div><div class="legend"><h1 id="phase"></h1><span id="percent"></span> <button id="lightTime" aria-expanded="false" aria-controls="explore"></button></div></div>
+<div id="explore" hidden><label for="skyTime" id="skyCaption"></label><input id="skyTime" type="range" min="0" max="1439" step="1"><button id="resetSky">Revenir en direct</button></div>
+</div><div class="dayPane"><div class="row"><button id="back" aria-label="Jour précédent">‹</button><button id="date"></button><button id="next" aria-label="Jour suivant">›</button></div>
+
+<div class="pair" id="times"></div>
+<button class="main" id="find">Repérer la Lune en direct ↗</button>
+<button id="jumpNow" hidden>Revenir à aujourd’hui</button>
+<h2>Prochaines phases</h2><div id="list"></div></div></section>
+<section hidden id="month">
+<div id="modes"><button id="phasesMode" aria-pressed="true">☾ Phases</button><button id="vnMode" aria-pressed="false">Vietnam</button><button id="zodMode" aria-pressed="false">Zodiaques</button></div>
+<div class="monthPane"><div class="row"><button id="prev" aria-label="Mois précédent">‹</button><input id="period" type="month" min="1900-01" max="2099-12" aria-label="Mois"><button id="after" aria-label="Mois suivant">›</button></div>
+<div id="vnYear" hidden></div>
+<div id="calSignal" role="status" hidden></div>
+<div id="grid" aria-label="Calendrier lunaire"></div>
+</div><div class="detailPane"><div id="vnPanel" hidden></div>
+<dialog id="traditions"><div class="row"><h2 id="tradTitle"></h2><button id="tradClose">Fermer</button></div><div id="tradList"></div></dialog>
+<button id="special" aria-haspopup="dialog"></button>
+<dialog id="agenda"><div class="row"><h2>Temps forts 2026</h2><button id="close">Fermer</button></div><p id="agendaPlace"></p><div id="entries"></div></dialog>
+<article id="card">
+<div class="row"><button id="yesterday" aria-label="Veille">‹</button><strong id="calDate"></strong><button id="tomorrow" aria-label="Lendemain">›</button></div>
+<div class="summary" aria-live="polite"><div id="large"></div><div><h2 id="calPhase"></h2><div id="light"></div><div id="caption"></div></div></div>
+<div id="note" hidden></div>
+<div class="stats"><label for="hour">Observer à <b id="hourText"></b></label><span id="position"></span></div>
+<input type="range" min="0" max="23" value="21" step="1" id="hour" aria-label="Heure locale d’observation">
+<div class="stats" id="dayTimes"><span>↗ Lever <b id="rise"></b></span><span>↘ Coucher <b id="set"></b></span></div></article>
+<div class="placeLine"><span id="localZone"></span><button id="today">Aujourd’hui</button></div>
+<p id="phaseHelp">Dates dorées · phases principales. Étoiles · événements 2026. Touchez une date puis déplacez le curseur pour explorer le ciel.</p>
+<div id="sources"><details id="vnSources" hidden><summary>Repères et sources · 2026</summary><p>Le jour civil choisi est lu dans le calendrier vietnamien (UTC+7). Ses dates rituelles peuvent différer des phases astronomiques de votre lieu. Tết ouvre l’année Bính Ngọ le 17 février. Pas de mois intercalaire en 2026.</p><p>Les 12 célébrations retenues relèvent surtout de la tradition Bắc tông. Les programmes locaux varient.</p><p>Dates · amlich.org/xem-lich/2026 et aa.usno.navy.mil<br>Fêtes · phatgiao.org.vn (104781, 105937, 107280, 101924, 103834) et giacngo.vn (78528).<br>Les crédits des photos figurent sous la grille.</p></details>
+<details id="photoSources"><summary>Photos, crédits et calculs</summary>
+<p>31 photos représentatives de différents cycles, choisies selon la phase calculée à midi. Les repères proviennent de décembre 2026 à Paris. Un cliché peut servir plusieurs jours. À la nouvelle lune, le fin croissant est illustratif. Orientation simplifiée, retournée au sud. L’étoile rouge repère une éclipse.</p>
+<details><summary>Crédits des 31 photos et licences</summary><p>Cadrage, rotation, luminosité et contraste harmonisés. Photos 7 et 8 réorientées pour la décroissance. Adaptations BY-SA sous CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/</p><div id="credits"></div></details>
+<p>Phases 2026 · US Naval Observatory. Super lunes et éléments de Bessel · NASA / Fred Espenak. Éclipses lunaires · timeanddate.com. Autres phases estimées selon Jean Meeus. La Lune bleue est la deuxième pleine lune d’un mois local. Une super lune est une pleine lune proche de la Terre.</p>
+<p>Visibilité estimée à horizon dégagé, sans météo ni relief. Pour les éclipses solaires, le calcul exige le centre du Soleil au-dessus de l’horizon. Ne regardez jamais le Soleil sans protection adaptée. Le curseur donne la direction de la Lune à l’heure choisie, pas celle du Soleil.</p>
+</details></div></div></section>
+<section hidden id="compass">
+<h2>Repérer la Lune</h2><div id="now"></div>
+<div class="readings"><div>Direction<strong id="azimuth"></strong></div><div>Hauteur<strong id="height"></strong></div></div>
+<div id="below" hidden>Sous l’horizon · visée indisponible</div>
+<div id="trackingModes" role="group" aria-label="Mode de repérage">
+<button id="modeRadar" aria-pressed="true" aria-controls="radarBox">Radar</button>
+<button id="modeFlat" aria-pressed="false" aria-controls="flat">Boussole à plat</button></div>
+<div id="radarBox">
+<div id="pose">
+<svg viewBox="0 0 170 150" width="160" aria-hidden="true" fill="none" stroke="#958bbd">
+<circle cx="85" cy="75" r="71" stroke-dasharray="2 6"/><circle cx="85" cy="75" r="53" opacity=".45"/>
+<path d="M135 18a14 14 0 0 1-19 19 16 16 0 1 0 19-19" fill="#ffcf91" stroke="none"/>
+<g transform="rotate(18 78 94)" fill="#232342" stroke="#fff1df" stroke-width="2.5"><rect x="55" y="52" width="46" height="84" rx="8"/><path d="M70 58h16M70 130h16"/></g></svg>
+<h3>Visez avec le dos du téléphone</h3><p>Comme pour prendre une photo.<br>La caméra reste éteinte.</p></div>
+<div id="sight" hidden>
+<div id="scope"><svg id="aim" style="display:none" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 4 88 88 50 70 12 88Z"/></svg><strong id="aligned" hidden>◎</strong></div>
+<div id="radarStatus" role="status"></div><small id="radarDetail"></small>
+</div>
+<div class="toggles"><label><input id="audioOn" type="checkbox" checked> Bips</label><label><input id="buzzOn" type="checkbox" checked> Vibrations</label></div>
+<button id="radar" class="main">Démarrer le radar</button></div>
+<small id="radarNote"></small>
+<div id="flat" hidden>
+<div class="flatPose"><svg width="86" viewBox="0 0 100 76" aria-hidden="true" fill="none" stroke="#ffe2c4" stroke-width="2"><path d="M7 56 41 22H90Q95 22 91 27L58 60H9Q4 60 7 56Z M7 61L9 65H58L94 29 M26 56H40"/><path stroke="#ffcf91" d="M55 39V3M47 11 55 3 63 11"/></svg><h3>À plat, écran vers le haut</h3></div>
+<div class="dial"><div id="rose"><b>N</b><b>E</b><b>S</b><b>O</b></div><div id="needle" aria-hidden="true">
+<svg viewBox="-100 -100 200 200" fill="none" stroke="#ffcf91">
+ <circle r="63" stroke="#625578" stroke-dasharray="2 5"/>
+ <path d="M0 -6V-48" stroke-width="2"/>
+ <circle r="6" stroke-width="2"/><circle r="1.6" fill="#ffcf91" stroke="none"/>
+ <path d="M-3 -94 0 -99 3 -94 0 -90Z" fill="#ffcf91"/>
+ <g transform="translate(0 -63)"><g id="crescent">
+  <circle r="15" fill="#191938"/>
+  <path d="M3 -11A11.5 11.5 0 1 0 11 3A12 12 0 0 1 3 -11Z" fill="#ffcf91" stroke="none"/>
+ </g></g>
+</svg></div></div>
+<h2 id="turn"></h2><p id="sense"></p><button class="main" id="start">Activer la boussole</button>
+<p>À votre emplacement réel, gardez le téléphone à plat, écran vers le haut, haut du téléphone devant vous. Tournez sur vous-même puis levez les yeux de l’angle indiqué. Éloignez-vous du métal et des aimants.</p>
+</div><button id="checkPlace"></button>
+<details><summary>Précautions et repères</summary><p>Azimut depuis le nord géographique, vers l’est. La hauteur est mesurée depuis l’horizon. Ne regardez jamais directement le Soleil. Éloignez-vous du métal et des aimants.</p></details></section>
+<section hidden id="location"><div class="row"><button id="cancelLocation" aria-label="Retour sans enregistrer">‹</button><h2>Lieu d’observation</h2></div><button class="main" id="gps">Utiliser ma position</button><p id="status" role="status"></p><form id="manual"><label>Ville de référence<select id="city"></select></label><label>Latitude en degrés (−90 à 90)<input required id="lat" inputmode="text"></label><label>Longitude en degrés (−180 à 180)<input required id="lon" inputmode="text"></label><label>Fuseau horaire<select id="tz"></select></label><button class="main">Choisir ce lieu</button></form><p>Sud et ouest en valeurs négatives. La position reste en mémoire pendant cette session. Les villes ont leur fuseau local. Pour le GPS ou des coordonnées libres, vérifiez le fuseau proposé par votre appareil.</p></section>
+<section hidden id="info"><h2>Observer la Lune</h2><div id="cycle"></div>
+<article class="tips"><small>Conseil d’observation</small><h2>Quand sortir ?</h2>
+<div><b>Premier quartier</b><span>En soirée</span></div>
+<div><b>Dernier quartier</b><span>En fin de nuit</span></div>
+<div><b>Pleine lune</b><span>Vers le coucher du Soleil</span></div></article>
+<details><summary>Comprendre les huit phases</summary><p>Le Soleil éclaire la moitié de la Lune. Au fil de son orbite, nous voyons une part différente de cette face éclairée. Les dessins montrent le cycle de façon schématique, avec une orientation inversée au sud.</p><p>Au premier quartier, cherchez la Lune en soirée. Au dernier quartier, essayez le matin. Près de la pleine lune, regardez vers l’est au coucher du Soleil. Des jumelles révèlent les ombres des cratères près de la frontière entre jour et nuit.</p></details><details><summary>Lire les horaires et les estimations</summary><p>Les horaires estiment le passage du bord supérieur sur un horizon dégagé. Le relief, les nuages et la réfraction modifient l’observation. Certains jours, il manque un lever ou un coucher. Les instants des phases sont approximatifs.</p></details><details><summary>Photographies et crédits</summary><p>Montage illustratif, sans échelle de distance. La photo de la Lune représente la phase calculée. Les crédits et licences des 31 photos figurent sous le calendrier. Le décor est un montage photographique. La lumière dépend de la position et de l’heure, sans intégrer la météo. Le disque illustre la phase, même sous l’horizon.</p><details><summary>Paysages et lumière</summary><p>Une photo locale est choisie à moins de 25 km des neuf villes proposées. Ailleurs, le paysage illustre une zone de latitude. Il ne représente pas nécessairement votre environnement. Aucune coordonnée n’est envoyée à un service photo.</p><p>Hauteur solaire · aa.usno.navy.mil/faq/sun_approx. Lumière et couleurs simulées.</p><p>Photographies Unsplash · unsplash.com/license. Recadrage et éclairage adaptés.</p><div id="landCredits"></div></details></details><details><summary>Références et installation</summary><p>Ces références externes sont facultatives. Copiez leur adresse dans votre navigateur pour les consulter en ligne.</p><p>NASA Science · Moon Phases<br>science.nasa.gov/moon/moon-phases/</p><p>US Naval Observatory · Dates des phases<br>aa.usno.navy.mil/data/MoonPhases</p><p>Position lunaire · Jean Meeus, Astronomical Algorithms, chap. 47</p><p>Météo-France · Couverture nuageuse à consulter séparément sur meteofrance.com. Aucune prévision téléchargée.</p><button id="install" hidden class="main">Installer Lunéa</button><p id="how"></p></details></section>
+<footer id="zone"></footer></main>
+<nav></nav><script src="astro.js"></script><script src="usno.js"></script><script src="sky.js"></script><script src="catalog.js"></script><script src="vietnam.js"></script><script src="calendar.js"></script><script src="scenery.js"></script><script src="app.js"></script><script src="radar.js"></script></html>
