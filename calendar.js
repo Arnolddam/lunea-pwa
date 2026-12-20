@@ -30,7 +30,7 @@ function calendar(key){
  $('localZone').textContent=zone.replace(/_/g,' ')
  $('grid').innerHTML=['LUN','MAR','MER','JEU','VEN','SAM','DIM'].map(x=>'<b>'+x+'</b>').join('')+'<i></i>'.repeat((new Date(start).getUTCDay()+6)%7)
  const highlights=calendarEvents.filter(e=>e.key>=start&&e.key<end)
- const banner=highlights.length===1?shortDay(highlights[0].t)+' · '+highlights[0].name:highlights.length?'Deux éclipses ce mois-ci':'Éclipses et lunes spéciales'
+ const banner=highlights.some(e=>e.key===key)?'Tous les événements':highlights.length===1?shortDay(highlights[0].t)+' · '+highlights[0].name:highlights.length?'Deux éclipses ce mois-ci':'Éclipses et lunes spéciales'
  $('special').innerHTML='<span>✦ &nbsp;'+banner+'</span><span>2026 ›</span>'
  for(let d=start;d<end;d+=DAY){
   const t=instant(d,12),m=moon(t),k=major.get(d),ev=highlights.find(x=>x.key===d)
@@ -47,7 +47,7 @@ function calendar(key){
   $('large').innerHTML=photo(m)
   $('calPhase').textContent=label
   $('light').textContent=m.light.toLocaleString('fr-FR',{maximumFractionDigits:1})+' % éclairés à midi'
-  $('caption').textContent=k===0?'Croissant illustratif':'Photo représentative'
+  $('caption').textContent=k===0?'Croissant illustratif à midi':'Photo représentative à midi'
   $('note').hidden=!ev
   if(ev){
    $('note').style.setProperty('--mark',ev.color)
@@ -62,16 +62,20 @@ function calendar(key){
  }
  updateHour()
  renderVietnam(key)
+ motionSelection(key)
 }
+function calendarMinutes(){return Math.max(0,Math.min(1439,Math.round(Number($('hour').value)*60)))}
 function updateHour(){
- const h=Number($('hour').value),t=instant(selected,h),m=moon(t,lat,lon)
+ const h=calendarMinutes()/60,t=instant(selected,h),m=moon(t,lat,lon)
  $('hourText').textContent=clock(t)
- $('position').textContent=wall(t)!==selected+h*HOUR?'Heure décalée · changement d’heure':m.alt<0?'Sous l’horizon':dir(m.az)+' · hauteur '+angle(m.alt)
+ $('hour').setAttribute('aria-valuetext',clock(t))
+ $('light').textContent=m.light.toLocaleString('fr-FR',{maximumFractionDigits:1})+' % éclairés à '+clock(t)
+ $('position').textContent=wall(t)!==selected+calendarMinutes()*60000?'Heure décalée · changement d’heure':m.alt<0?'Sous l’horizon':dir(m.az)+' · hauteur '+angle(m.alt)
 }
 function jump(key){
  if(!(key>=Date.UTC(1900,0)&&key<Date.UTC(2100,0)))return
- live=key===dateKey(Date.now())
- date=new Date(live?Date.now():instant(key,12))
+ live=false
+ date=new Date(instant(key,calendarMinutes()/60))
  calendar(key)
 }
 function initCalendar(){
@@ -114,8 +118,8 @@ function initCalendar(){
   $(i<0?'prev':'after').onclick=()=>jump(monthStart(selected,i))
   $(i<0?'yesterday':'tomorrow').onclick=()=>jump(selected+i*DAY)
  }
- $('today').onclick=()=>{jump(dateKey(Date.now()));$('hour').value=21;updateHour()}
- $('hour').oninput=updateHour
+ $('today').onclick=()=>{const t=Date.now();$('hour').value=(wall(t)-dateKey(t))/HOUR;jump(dateKey(t))}
+ $('hour').oninput=()=>{live=false;date=new Date(instant(selected,calendarMinutes()/60));updateHour()}
  $('close').onclick=()=>$('agenda').close()
  $('special').onclick=()=>{
   $('agendaPlace').textContent=place+' · '+zone+' · Visibilité estimée à horizon dégagé'
@@ -134,4 +138,5 @@ function initCalendar(){
   $('agenda').showModal()
  }
 }
+
 

@@ -23,7 +23,7 @@ function idle(){
  clearTimeout(gpsTimer)
  if(observation)return signal('ok',observation)
  if(!native&&!navigator.geolocation)return signal('error','Localisation indisponible')
- signal('idle',place+(defaultPlace?' · Lieu par défaut':' · Lieu choisi'))
+ signal('idle',defaultPlace?'Lieu par défaut':'Lieu choisi')
 }
 const names=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant']
 const fmt=localText,angle=x=>Math.round(x)+'°'
@@ -37,9 +37,54 @@ function disc(p,w,id){
  <circle cx="119" cy="141" r="21"/><circle cx="78" cy="128" r="8"/><circle cx="42" cy="126" r="12"/><circle cx="136" cy="113" r="6"/><circle cx="92" cy="166" r="10"/><circle cx="112" cy="32" r="8"/></g></svg>`
 }
 const pages=['day','month','compass','info']
-document.querySelector('nav').innerHTML=['M19 15A9 9 0 0 1 9 3A9 9 0 1 0 19 15Z','M3 5H21V21H3ZM7 2V8M17 2V8M3 10H21','M12 2A10 10 0 1 0 12.01 2M16 8L10 10L8 16L14 14Z','M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21'].map((d,i)=>`<button><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${d}"/></svg>${['Lune','Calendrier','Repérage','Guide'][i]}</button>`).join('')
+const navigation=[
+ ['day','Lune','M19 15A9 9 0 0 1 9 3A9 9 0 1 0 19 15Z'],
+ ['compass','Repérer','M12 2A10 10 0 1 0 12.01 2M16 8L10 10L8 16L14 14Z'],
+ ['explorer','Explorer','M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z']
+]
+document.querySelector('nav').innerHTML=navigation.map(([id,label,d])=>`<button data-page="${id}"${id==='explorer'?' aria-haspopup="dialog"':''}><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${d}"/></svg>${label}</button>`).join('')
 const tabs=[...document.querySelectorAll('nav button')]
-tabs.forEach((b,i)=>b.onclick=()=>show(pages[i]))
+tabs.forEach(b=>b.onclick=()=>b.dataset.page==='explorer'?openExplorer():show(b.dataset.page))
+function openExplorer(){
+ if(!$('explorer').open){$('explorer').showModal();playMotion($('explorer'),[{opacity:.4,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],250)}
+}
+function closeExplorer(){
+ if($('explorer').open)$('explorer').close()
+}
+function viewedTime(){
+ return page==='day'&&!$('explore').hidden?instant(dateKey(+date),Number($('skyTime').value)/60):+date
+}
+function openCalendar(mode){
+ const fromMonth=page==='month'
+ if(!fromMonth){
+  const t=viewedTime()
+  if(page==='day'&&!$('explore').hidden){date=new Date(t);live=false}
+  $('hour').value=(wall(t)-dateKey(t))/HOUR
+ }
+ closeExplorer()
+ show('month')
+ switchCalendar(mode)
+}
+function calendarToLune(){
+ date=new Date(instant(selected,calendarMinutes()/60))
+ live=false
+ show('day')
+}
+$('explorePhases').onclick=()=>openCalendar(false)
+$('exploreVietnam').onclick=()=>openCalendar(true)
+$('exploreZodiac').onclick=()=>openCalendar('zodiac')
+$('exploreGuide').onclick=()=>{closeExplorer();show('info')}
+$('closeExplorer').onclick=closeExplorer
+$('monthOptions').onclick=openExplorer
+$('returnLune').onclick=calendarToLune
+$('viewCalendarDate').onclick=calendarToLune
+$('openMonth').onclick=()=>openCalendar(false)
+$('morePhases').onclick=()=>{
+ const expanded=$('morePhases').getAttribute('aria-expanded')!=='true'
+ $('morePhases').setAttribute('aria-expanded',String(expanded))
+ $('list').dataset.expanded=String(expanded)
+ $('morePhases').textContent=expanded?'Réduire les phases ⌃':'Toutes les phases ⌄'
+}
 let defaultPlace=true
 function displayLocation(){
  $('place').textContent='⌖ '+place+' ▾'
@@ -49,14 +94,16 @@ function displayLocation(){
  $('locationName').hidden=!observation
 }
 function show(id){
+ if(page!==id)resetMotionView()
+ if(page==='day'&&!$('explore').hidden){date=new Date(viewedTime());live=false}
  resetPreview()
  if(page==='compass'&&id!==page){stopRadar();stop()}
  if(id==='location'&&page!=='location')returnPage=page
  if(id==='month'&&page!=='location'&&page!=='month')selected=dateKey(+date)
  page=id
  for(let x of [...pages,'location'])$(x).hidden=x!==id
- tabs.forEach((b,i)=>b.className=pages[i]===id?'on':'')
- if(live){date=new Date();selected=dateKey(+date)}
+ tabs.forEach(b=>{const on=b.dataset.page===id||(b.dataset.page==='explorer'&&(id==='month'||id==='info'));b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})
+ if(live&&id==='day'){date=new Date();selected=dateKey(+date)}
  displayLocation()
  $('homeGps').hidden=id!=='day'&&id!=='month'
  if(search&&id!=='day'&&id!=='month')endGps()
@@ -79,13 +126,20 @@ function select(d){
 function horizonOrder(times){
  return times.set.length&&(!times.rise.length||times.set[0]<times.rise[0])?['set','rise']:['rise','set']
 }
+function displayFind(m){
+ $('find').textContent=!live||!$('explore').hidden?'Repérage en direct ›':m.edge<0?'Consulter la direction ›':'Repérer la Lune ›'
+ $('find').setAttribute('aria-label',$('find').textContent.replace(' ›','')+' · '+place)
+}
 function day(){
  const key=dateKey(+date),m=moon(+date,lat,lon),e=localTimes(key),q=nextPhases(instant(key))[0]
 
- $('find').textContent=(live&&m.edge<0?'Consulter la direction actuelle':live?'Repérer la Lune en direct':'Revenir au repérage en direct')+(observation?' ici':place==='Manuel'?' à ce lieu':' à '+place)+' ↗'
+
  $('jumpNow').hidden=live
  drawScene(+date,m,q,e)
  $('times').innerHTML=horizonOrder(e).map(k=>'<div class="'+k+'">'+(k==='rise'?'↗ Lever':'↘ Coucher')+' · '+shortDay(+date)+(e[k].map(t=>'<b>'+clock(t)+'</b>'+dir(moon(+t,lat,lon).az)).join('')||'<b>—</b>Ce jour')+'</div>').join('')
+ const event=calendarEvents.find(x=>x.t>=+date)
+ $('nextEvent').hidden=!event
+ if(event){const samePhase=q&&dateKey(q.t)===event.key;$('nextEvent').textContent='✦ '+(samePhase?'':shortDay(event.t)+' · ')+event.name+' ›';$('nextEvent').title=shortDay(event.t)+' · '+event.name;$('nextEvent').setAttribute('aria-label','Événement · '+shortDay(event.t)+' · '+event.name);$('nextEvent').onclick=()=>{openCalendar(false);$('hour').value=(wall(event.t)-event.key)/HOUR;jump(event.key);$('note').scrollIntoView({block:'center'})}}
  $('list').replaceChildren()
  nextPhases(+date).slice(0,4).forEach(({k,t},i)=>{
   let b=document.createElement('button');b.innerHTML=photo({phase:k*90})+names[k*2]+'<span>'+fmt(t,{day:'numeric',month:'short'})+'<br>≈ '+clock(t)+'</span>'
@@ -93,7 +147,7 @@ function day(){
  })
 }
 for(const i of [-1,1])$(i<0?'back':'next').onclick=()=>select(instant(dateKey(+date)+i*DAY,12))
-$('date').onclick=()=>show('month')
+$('date').onclick=()=>openCalendar(false)
 $('find').onclick=()=>show('compass')
 $('jumpNow').onclick=()=>select(Date.now())
 $('cancelLocation').onclick=()=>{
@@ -109,13 +163,14 @@ function located(a,b,n,reading=''){
  if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>90||Math.abs(b)>180){$('status').textContent='Vérifiez les deux coordonnées.';return}
  const destination=page==='location'?returnPage:page
  defaultPlace=false
- const previous=dateKey(+date)
+ if(page==='day'&&!$('explore').hidden){date=new Date(viewedTime());live=false}
+ const previous=dateKey(+date),previousTime=(wall(+date)-previous)/HOUR
  if(!reading)endGps()
  lat=a;lon=b;place=n
  setZone(reading?deviceZone:$('tz').value);rebuildEvents()
  observation=reading?reading+' · '+clock(Date.now()):''
  if(live)selected=dateKey(Date.now())
- else date=new Date(instant(previous,12))
+ else date=new Date(instant(previous,previousTime))
  if(!reading)idle()
  show(destination)
 }
@@ -229,6 +284,7 @@ function point(m=moon(Date.now(),lat,lon)){
  $('crescent').setAttribute('transform','rotate('+(-marker)+')')
  $('turn').hidden=h===null&&m.alt>=0
  $('turn').textContent=m.alt<0?'Sous l’horizon':h===null?'':Math.round(Math.abs(delta))===0?'En face · levez les yeux de '+angle(m.alt):'Tournez de '+angle(Math.abs(delta))+(delta>0?' à droite':' à gauche')
+ motionAlignment(page==='compass'&&active&&h!==null&&m.alt>0&&!$('flat').hidden,delta)
  $('sense').textContent=h!==null?'Cap '+angle(h)+(native?' · corrigé au lieu choisi':' · référence du navigateur, approximative'):active?'Cap indisponible ou instable · nord en haut. Posez le téléphone à plat, sinon utilisez une boussole externe.':'Mode manuel · nord en haut'
 }
 function bearing(value){
@@ -266,6 +322,7 @@ $('how').textContent=window.luneaPreview?'Aperçu autonome hors ligne.':standalo
 if(!window.luneaPreview && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').catch(()=>{$('how').textContent+=' · Hors ligne indisponible. Rechargez avec une connexion.'})
 }
+initMotion()
 initScenery()
 initCalendar()
 idle()

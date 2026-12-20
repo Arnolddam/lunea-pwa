@@ -29,6 +29,7 @@ const lotus='<svg aria-hidden="true" viewBox="0 0 42 32" fill="none" stroke="cur
 function switchCalendar(vn){
  zodiacActive=vn==='zodiac'
  vnModeActive=!!vn
+ $('monthTitle').textContent=zodiacActive?'Zodiaques':vnModeActive?'Lunaire vietnamien':'Phases du mois'
  $('month').classList.toggle('vn',vnModeActive)
  $('month').classList.toggle('zodiac',zodiacActive)
  $('zodMode').setAttribute('aria-pressed',String(zodiacActive))

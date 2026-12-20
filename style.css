@@ -459,4 +459,153 @@ html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 #place{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#locationName{font-weight:600;color:#ffcf91;overflow-wrap:anywhere}#location details a{color:#ffcf91}
 
+/* Lunéa 0.4.0 — l'observation en premier, les calendriers dans Explorer. */
+nav button{flex:1}
+#skyStatus{display:grid;gap:3px;padding:8px 0 0;text-align:center;font-size:13px;font-weight:600;color:var(--gold)}
+#skyStatus #visibility{position:static;transform:none;width:auto;max-width:none;padding:0;border:0;background:none;color:inherit;font-size:14px;line-height:1.3}
+#dayDirection{color:#e6dfff;font-size:13px}
+#day #find{margin:4px 0 7px}
+#day .pair{margin:2px 0 8px;gap:0;border-block:1px solid #ffffff20}
+#day .pair div{background:none;border:0;border-radius:0;padding:7px 3px}
+#day .pair div+div{border-left:1px solid #ffffff20}
+#day .pair b{font-size:23px}
+#day .nextHeading{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#day .nextHeading h2{margin:8px 0;white-space:nowrap;font-size:21px;font-weight:600}
+#openMonth,#morePhases,#nextEvent{color:var(--gold);background:transparent;font-size:13px;min-height:44px}
+#morePhases{width:100%;color:#e5dcff}
+#nextEvent{width:100%;border:1px solid #ffffff1b;border-radius:14px;background:#1c1e39}
+#day #list[data-expanded="false"] button:nth-child(n+2){display:none}
+#day #list[data-expanded="false"]{grid-template-columns:1fr}
+#day #list button{min-height:48px}
+.monthHeading{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;margin:0 0 6px}
+.monthHeading h2{flex:1;font:600 20px Georgia;margin:0;color:#fff4ec}
+.monthHeading button{color:var(--gold);background:transparent;font-size:13px;min-height:44px;min-width:52px;padding:0 6px}
+#viewCalendarDate{margin:6px 0;color:var(--gold);background:#302940;font-size:14px}
+#explorer{width:min(90vw,410px);max-height:calc(100dvh - 40px);padding:22px;border:1px solid #51466f;border-radius:24px;color:#fff4ec;background:#1b1b37;text-align:left;overflow:auto}
+#explorer::backdrop{background:#07091ac9}
+#explorer h2{font:600 28px Georgia;text-align:center;margin:0 0 20px}
+.exploreEntries{display:grid;gap:10px}
+.exploreEntries button{display:grid;gap:5px;text-align:left;padding:14px;background:#2c2947;color:#fff3ec;border-radius:15px;min-height:64px;font-size:15px}
+.exploreEntries small{color:#cbc5e1;font-size:13px}
+.exploreEntries p{font-size:13px;color:#c7bddb;margin:14px 0 0}
+#closeExplorer{display:block;width:100%;min-height:44px;margin-top:12px;background:none;color:var(--gold)}
+@media(max-width:560px) and (orientation:portrait){
+ #day .land{height:clamp(265px,74vw,325px)}
+ #day #orb{top:3%;width:clamp(125px,39vw,175px)}
+ #day .legend{bottom:0}
+ #day #phase{font-size:clamp(22px,6.6vw,32px)}
+ #day #percent,#day #lightTime{font-size:13px}
+ #day #gpsLine{margin:0;padding-block:2px;min-height:19px}
+ #day .pair div{font-size:12px}
+ #day .pair b{font-size:21px}
+}
+@media(min-width:640px) and (orientation:landscape),(min-width:1050px){
+ #day #orb{top:8%;width:clamp(135px,28vh,245px)}
+ #day #list[data-expanded="false"] button{grid-template-columns:auto minmax(0,1fr) auto}
+ #day #list[data-expanded="false"] .photo{grid-row:auto}
+ #day #list[data-expanded="false"] button>span:last-child{text-align:right}
+ #skyStatus{padding:0 0 6px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #skyStatus{font-size:12px;gap:0}
+ #skyStatus #visibility,#dayDirection{font-size:12px}
+ #day #orb{top:7%;width:clamp(80px,31vh,145px)}
+ #day .pair b{font-size:19px}
+ #day .nextHeading h2{font-size:17px}
+ #explorer{padding:15px}
+ #explorer h2{font-size:23px;margin-bottom:8px}
+ .exploreEntries{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .exploreEntries p{grid-column:1/-1;margin:2px 0}
+ .exploreEntries button{min-height:50px;padding:8px}
+}
+.monthHeading h2{text-align:center}
+#day #nextEvent{margin-top:5px}
+@media(max-width:560px) and (orientation:portrait){
+ #day .land{height:clamp(247px,68vw,306px)}
+ #day #nextEvent{min-height:44px}
+ #day .nextHeading h2{margin-block:4px}
+ #day .pair{margin-bottom:4px}
+}
+#month #phaseHelp{margin:4px 0 6px;font-size:11px;line-height:1.3}
+@media(min-width:640px) and (orientation:landscape) and (max-height:500px){
+ #day .land{height:clamp(165px,calc(100dvh - 157px - env(safe-area-inset-bottom) - env(safe-area-inset-top)),330px)}
+ #day #orb{width:clamp(76px,29vh,135px)}
+ #day .legend{padding-bottom:3px}
+ #skyStatus{padding-bottom:2px}
+}
+
+/* 0.4.1 : repères ambre/lilas et arc du temps, sans boucle décorative. */
+#orb{border-radius:50%}
+#horizonArc{width:min(100%,360px);margin:1px auto 0;color:#d9c9ee;font-size:10px;line-height:1.15}
+#horizonArc[hidden]{display:none}
+#arcProgress{font-size:10px;font-weight:500;letter-spacing:.01em;color:#d8c5f0}
+#horizonArc svg{display:block;width:100%;height:24px;overflow:visible}
+#horizonArc .arcCurve{fill:none;stroke:#bdb0db;stroke-width:1.2}
+#horizonArc .arcBaseline{fill:none;stroke:#8b7cae;stroke-width:.7;stroke-dasharray:1.5 4}
+#horizonDot{fill:#ffd38b;stroke:#ffeac4;stroke-width:.8;transform-box:fill-box}
+.arcLabels{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0;font-size:10px}
+.arcLabels span:last-child{text-align:right}
+.explorerActions{display:flex;gap:4px;align-items:center;justify-content:space-between;margin-top:8px}
+#motionToggle,#closeExplorer{flex:1;min-width:0;min-height:44px;margin:0;padding:5px;font-size:13px;border-radius:12px;background:none;color:#dacdf1}
+#motionToggle[aria-pressed=true]{color:var(--gold)}
+#motionToggle:disabled{opacity:.7}
+#closeExplorer{color:var(--gold)}
+#month #grid button[aria-pressed=true]{border-color:#ffcf91;box-shadow:inset 0 0 0 1px #ffcf9166}
+#explorer .exploreEntries button{border-left:2px solid #a798d04d}
+@media(max-width:350px){.arcLabels{font-size:9px}#horizonArc{font-size:9px}#motionToggle,#closeExplorer{font-size:12px}}
+@media(max-height:500px) and (orientation:landscape){
+ #horizonArc{margin-top:0}
+ #horizonArc svg{height:16px}
+ .arcLabels,#arcProgress{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
+}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
+/* Même famille de lecture en WebKit et Chromium, et piste/légendes de même largeur. */
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#horizonArc{width:min(100%,300px);font-size:11px}
+#horizonArc svg{height:auto;aspect-ratio:260/30}
+#arcProgress,.arcLabels{font-size:11px}
+.arcLabels{padding-inline:3.85%}
+#motionToggle{background:#292743;border:1px solid #7366ac;padding:7px;line-height:1.2}
+#motionToggle[aria-pressed=false]{border-color:#66617b;color:#e5dcff}
+@media(max-width:350px){.arcLabels,#arcProgress{font-size:10px}}
+@media(max-height:500px) and (orientation:landscape){
+ #horizonArc{width:min(100%,260px)}
+ #horizonArc svg{height:auto}
+ #arcProgress,.arcLabels{font-size:10px}
+ #skyStatus{padding-top:2px}
+}
+
+/* 0.4.2 : accès condensé aux événements et aux phases ; cibles 44 px préservées. */
+.phaseActions{display:flex;align-items:stretch;gap:6px;margin-top:3px}
+#day .phaseActions button{flex:1;min-width:0;width:auto;margin:0;padding:5px 8px;line-height:1.15;min-height:44px}
+#day .phaseActions #nextEvent[hidden]{display:none}
+#day .phaseActions #nextEvent{background:#24243e;color:#ffcf91;border:1px solid #ffffff20}
+#day .phaseActions #morePhases{border:1px solid #ffffff15;border-radius:14px}
+#explorePhases{border-left:3px solid #ffcf91}
+#month #phaseHelp{text-align:center;font-size:11px;margin:3px 0 4px;line-height:1.25;color:#ddd5f3}
+@media(min-width:351px) and (max-width:560px) and (orientation:portrait){
+ #day .land{height:clamp(235px,64vw,280px)}
+ #day #orb{width:clamp(125px,37vw,168px)}
+ #skyStatus{padding-top:4px;gap:2px}
+ #day .row{margin:4px 0}
+ #day .pair div{padding-block:4px}
+ #day .pair{margin-bottom:3px}
+ #day .nextHeading h2{margin-block:3px}
+ #day #list button{padding-block:7px;min-height:48px}
+ #month .monthHeading{margin-bottom:2px}
+ #month #card{padding-block:4px 5px}
+ #month #card .summary{margin:3px 0;gap:9px}
+ #month #large .photo{width:66px}
+ #month #card .stats{padding-top:4px}
+ #month #viewCalendarDate{margin-top:4px}
+}
+@media(max-width:350px) and (orientation:portrait){
+ #day .phaseActions{flex-wrap:wrap}
+ #day .phaseActions button{flex:1 1 138px}
+}
+#explorer #explorePhases{border-left:3px solid #ffcf91}
+
 html{-webkit-text-size-adjust:100%} input,select{font-size:max(16px,1em)} button,input,select,summary{touch-action:manipulation} nav button{min-height:44px}

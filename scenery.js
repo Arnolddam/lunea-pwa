@@ -50,12 +50,16 @@ function horizonLabel(t,m,times){
  const label=up?'Au-dessus de l’horizon':'Sous l’horizon'
  const next=times[event].find(x=>+x>t)
  if(!next)return label+' · '+(up?'pas de coucher':'pas de lever')+' d’ici minuit'
+ if(up)return label+' jusqu’à '+clock(next)
  const minutes=Math.max(1,Math.floor((next-t)/60000))
  const delay=minutes<60?minutes+' min':Math.floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')
  return label+' · '+(up?'coucher':'lever')+' dans '+delay
 }
 function drawScene(t,m,q,times=localTimes(dateKey(t))){
+ displayFind(m)
  $('visibility').textContent=horizonLabel(t,m,times)
+ $('dayDirection').textContent=dir(m.az)+' · Hauteur '+angle(m.alt)
+ renderMotionArc(t,m,times)
  $('land').classList.toggle('belowHorizon',m.edge<0)
  const {altitude:h,morning,label}=sunlight(t,lat,lon)
  const light=ramp(h,-12,13),warm=ramp(h,-12,-1)*(1-ramp(h,0,14))
@@ -74,6 +78,7 @@ function drawScene(t,m,q,times=localTimes(dateKey(t))){
     $('orb').dataset.south!==String(lat<0)){
   $('orb').innerHTML=photo(m)
   $('orb').dataset.south=String(lat<0)
+  motionPhoto()
  }
  $('phase').textContent=names[dateKey(q.t)===dateKey(t)?2*q.k:Math.floor(m.phase/90)*2+1]
  $('percent').textContent=Math.round(m.light)+' % éclairés'
